@@ -1,0 +1,508 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Vela AI — dark glowing launch page. Layout/spacing live in Tailwind
+   utilities inside the components; this file holds the brand effects
+   (living gradient, glows, phone, photo treatments, keyframes). */
+
+:root {
+  --line: rgba(150, 155, 255, 0.16);
+  --grad: linear-gradient(92deg, #8b6cff, #22d3ee 55%, #f472b6);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 88px;
+  }
+  html,
+  body {
+    overflow-x: hidden;
+    overflow-x: clip;
+  }
+  body {
+    @apply bg-night text-ink font-sans antialiased;
+    line-height: 1.65;
+  }
+  img {
+    max-width: 100%;
+  }
+  :focus-visible {
+    outline: 2px solid #22d3ee;
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+}
+
+@layer components {
+  .gradient-text {
+    background: var(--grad);
+    background-size: 220% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: gradientShift 6s ease-in-out infinite alternate;
+  }
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-full font-bold whitespace-nowrap border border-transparent;
+    padding: 0.95rem 1.8rem;
+    font-size: 0.98rem;
+    transition: transform 0.25s, box-shadow 0.25s, background-position 0.55s ease, border-color 0.25s;
+  }
+  .btn-primary {
+    background: var(--grad);
+    background-size: 190% auto;
+    background-position: 0% 50%;
+    color: #fff;
+    box-shadow: 0 12px 34px rgba(124, 92, 255, 0.45);
+  }
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    background-position: 100% 50%;
+    box-shadow: 0 18px 44px rgba(124, 92, 255, 0.6);
+  }
+  .btn-ghost {
+    border-color: var(--line);
+    background: rgba(255, 255, 255, 0.03);
+    color: #f4f5ff;
+  }
+  .btn-ghost:hover {
+    border-color: #7c5cff;
+    transform: translateY(-2px);
+  }
+  .btn:active {
+    transform: translateY(0) scale(0.98);
+  }
+  .btn-sm {
+    padding: 0.6rem 1.25rem;
+    font-size: 0.9rem;
+  }
+  .eyebrow {
+    @apply uppercase font-bold text-cyan2;
+    letter-spacing: 0.24em;
+    font-size: 0.72rem;
+  }
+  .card-line {
+    border: 1px solid var(--line);
+  }
+  .tick-list {
+    @apply flex flex-col text-muted;
+    gap: 0.65rem;
+    list-style: none;
+  }
+  .tick-list li {
+    padding-left: 1.7rem;
+    position: relative;
+  }
+  .tick-list li::before {
+    content: '✓';
+    position: absolute;
+    left: 0;
+    color: #22d3ee;
+    font-weight: 800;
+  }
+  /* Real photos: gradient fallback sits behind every image */
+  .photo {
+    background: linear-gradient(135deg, #2a1e5e, #0e2a3d 58%, #3d1742);
+    overflow: hidden;
+  }
+  .photo img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .photo img.is-broken,
+  .waitlist-bg.is-broken {
+    opacity: 0;
+  }
+  /* Pointer-tracked glow on cards (JS sets --mx/--my) */
+  .glow-card {
+    position: relative;
+  }
+  .glow-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: radial-gradient(340px circle at var(--mx, 50%) var(--my, 50%), rgba(139, 108, 255, 0.16), transparent 65%);
+    opacity: 0;
+    transition: opacity 0.4s ease;
+    pointer-events: none;
+    z-index: 2;
+  }
+  .glow-card:hover::before {
+    opacity: 1;
+  }
+  .field {
+    @apply w-full rounded-xl text-ink;
+    font: inherit;
+    padding: 0.85rem 1rem;
+    border: 1px solid var(--line);
+    background: rgba(255, 255, 255, 0.05);
+    min-width: 0;
+  }
+  .field:focus {
+    outline: none;
+    border-color: #7c5cff;
+    box-shadow: 0 0 0 4px rgba(124, 92, 255, 0.22);
+  }
+}
+
+/* Ambient glows */
+.glow {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(110px);
+  pointer-events: none;
+  z-index: 0;
+}
+.glow-a {
+  width: 640px;
+  height: 640px;
+  background: rgba(124, 92, 255, 0.34);
+  top: -220px;
+  left: -160px;
+  animation: glowDriftA 16s ease-in-out infinite alternate;
+}
+.glow-b {
+  width: 560px;
+  height: 560px;
+  background: rgba(34, 211, 238, 0.22);
+  top: 180px;
+  right: -220px;
+  animation: glowDriftB 20s ease-in-out infinite alternate;
+}
+@keyframes glowDriftA {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to { transform: translate3d(90px, 60px, 0) scale(1.14); }
+}
+@keyframes glowDriftB {
+  from { transform: translate3d(0, 0, 0) scale(1.1); }
+  to { transform: translate3d(-80px, 90px, 0) scale(0.96); }
+}
+@keyframes gradientShift {
+  from { background-position: 0% 50%; }
+  to { background-position: 100% 50%; }
+}
+
+/* Scroll reveal — Reveal.jsx adds .is-visible via IntersectionObserver,
+   a scroll/resize position check, and a periodic in-viewport sweep, so a
+   section can never stay blank once it reaches the screen. */
+.reveal {
+  opacity: 0;
+  transform: translateY(26px);
+  transition: opacity 0.6s cubic-bezier(0.22, 0.8, 0.24, 1), transform 0.6s cubic-bezier(0.22, 0.8, 0.24, 1);
+  transition-delay: var(--reveal-delay, 0s);
+}
+.reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+@media print {
+  .reveal {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
+/* Hero */
+.pulse-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #34d399;
+  box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.6);
+  animation: pulse 2s infinite;
+  flex: none;
+}
+@keyframes pulse {
+  70% { box-shadow: 0 0 0 9px rgba(52, 211, 153, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0); }
+}
+.hero-photo {
+  position: absolute;
+  z-index: 0;
+  border-radius: 18px;
+  border: 1px solid rgba(170, 175, 255, 0.35);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55);
+  pointer-events: none;
+}
+.hero-photo-a {
+  width: min(248px, 54%);
+  aspect-ratio: 3 / 2;
+  top: 3%;
+  left: -5%;
+}
+.hero-photo-b {
+  width: min(208px, 46%);
+  aspect-ratio: 4 / 3;
+  bottom: 11%;
+  right: -6%;
+}
+.float-card {
+  position: absolute;
+  z-index: 3;
+  display: flex;
+  gap: 0.7rem;
+  align-items: center;
+  background: rgba(18, 19, 42, 0.92);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 0.75rem 1rem;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(8px);
+  animation: floaty 5s ease-in-out infinite;
+}
+.float-1 { top: 9%; left: -11%; }
+.float-2 { bottom: 16%; right: -4%; animation-delay: 2.2s; }
+@keyframes floaty {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-12px); }
+}
+
+/* CSS phone + animated app UI */
+.phone {
+  width: min(330px, 84vw);
+  aspect-ratio: 330 / 660;
+  background: #0a0b1c;
+  border: 1px solid rgba(170, 175, 255, 0.35);
+  border-radius: 46px;
+  padding: 12px;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55), 0 0 90px rgba(124, 92, 255, 0.35);
+  transform-style: preserve-3d;
+  position: relative;
+  z-index: 1;
+}
+.phone-notch {
+  position: absolute;
+  top: 22px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 96px;
+  height: 24px;
+  background: #05060f;
+  border-radius: 999px;
+  z-index: 2;
+}
+.phone-screen {
+  height: 100%;
+  border-radius: 36px;
+  overflow: hidden;
+  background: linear-gradient(180deg, #151736, #0c0d22 55%);
+  padding: 3.4rem 1.1rem 1.1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+.app-card {
+  background: rgba(255, 255, 255, 0.055);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 0.95rem 1rem;
+}
+.app-progress {
+  height: 7px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.1);
+  margin: 0.75rem 0 0.45rem;
+  overflow: hidden;
+}
+.app-progress span {
+  display: block;
+  height: 100%;
+  border-radius: 99px;
+  background: var(--grad);
+  transform-origin: left;
+  animation: progressFill 1.4s 0.9s cubic-bezier(0.22, 0.8, 0.24, 1) backwards;
+}
+@keyframes progressFill {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+.check {
+  width: 28px;
+  height: 28px;
+  flex: none;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: rgba(52, 211, 153, 0.18);
+  color: #34d399;
+  font-weight: 800;
+  font-size: 0.85rem;
+}
+.check.pending {
+  background: rgba(124, 92, 255, 0.2);
+  color: #b7a6ff;
+}
+.bubble {
+  max-width: 86%;
+  padding: 0.65rem 0.9rem;
+  border-radius: 16px;
+  font-size: 0.88rem;
+  line-height: 1.45;
+}
+.bubble.user {
+  align-self: flex-end;
+  background: var(--grad);
+  color: #fff;
+  border-bottom-right-radius: 5px;
+}
+.bubble.vela {
+  align-self: flex-start;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--line);
+  border-bottom-left-radius: 5px;
+}
+
+/* Bento + tab photography */
+.bento-photo { height: 186px; flex: none; }
+.bento-wide .bento-photo { height: 238px; }
+.bento-photo img { transition: transform 0.65s cubic-bezier(0.22, 0.8, 0.24, 1); }
+.bento-card:hover .bento-photo img { transform: scale(1.07); }
+.bento-icon { transition: transform 0.4s cubic-bezier(0.22, 0.8, 0.24, 1); }
+.bento-card:hover .bento-icon { transform: translateY(-3px) rotate(-6deg) scale(1.06); }
+
+.tab-media {
+  position: relative;
+  border-radius: 18px;
+  aspect-ratio: 4 / 3;
+  min-height: 280px;
+  border: 1px solid var(--line);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+}
+.tab-media > img { position: absolute; inset: 0; }
+.tab-media::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(7, 8, 18, 0.04) 42%, rgba(7, 8, 18, 0.72));
+  pointer-events: none;
+}
+.tab-media .tab-img-city { object-position: 50% 26%; }
+.tab-media .tab-visual {
+  position: absolute;
+  left: 1rem;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 1;
+}
+.tab-chip {
+  border: 1px solid rgba(170, 175, 255, 0.4);
+  background: rgba(10, 11, 28, 0.72);
+  backdrop-filter: blur(8px);
+  border-radius: 999px;
+  padding: 0.7rem 1.3rem;
+  font-weight: 700;
+}
+.tab-glass {
+  background: rgba(10, 11, 28, 0.74);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(170, 175, 255, 0.35);
+  border-radius: 16px;
+  padding: 1.1rem 1.25rem;
+}
+.voice-bar {
+  display: block;
+  height: 10px;
+  border-radius: 99px;
+  background: var(--grad);
+  transform-origin: left;
+}
+
+/* Waitlist photo backdrop */
+.waitlist-card { isolation: isolate; }
+.waitlist-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.3;
+  z-index: -2;
+}
+.waitlist-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(120deg, rgba(16, 12, 44, 0.88), rgba(10, 20, 44, 0.72) 55%, rgba(42, 14, 52, 0.82));
+}
+
+/* Nav underline */
+.nav-link { position: relative; padding: 0.25rem 0; }
+.nav-link::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 2px;
+  width: 100%;
+  border-radius: 2px;
+  background: var(--grad);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.35s cubic-bezier(0.22, 0.8, 0.24, 1);
+}
+.nav-link:hover::after { transform: scaleX(1); }
+
+/* Logo strip wordmarks */
+.wordmark { opacity: 0.85; transition: opacity 0.25s, color 0.25s; font-size: 1.25rem; }
+.wordmark:hover { opacity: 1; color: #f4f5ff; }
+.wm-1 { font-weight: 800; letter-spacing: -0.03em; }
+.wm-2 { font-weight: 700; letter-spacing: 0.18em; font-size: 1rem; }
+.wm-3 { font-family: Georgia, serif; font-style: italic; font-size: 1.4rem; }
+.wm-4 { font-weight: 600; }
+.wm-5 { font-weight: 800; letter-spacing: 0.06em; }
+.wm-6 { font-weight: 700; letter-spacing: 0.28em; font-size: 0.95rem; }
+
+@keyframes shake {
+  10%, 90% { transform: translateX(-1px); }
+  20%, 80% { transform: translateX(2px); }
+  30%, 50%, 70% { transform: translateX(-4px); }
+  40%, 60% { transform: translateX(4px); }
+}
+.shake { animation: shake 0.45s ease both; }
+
+/* Responsive hardening */
+@media (max-width: 980px) {
+  .hero-photo-a { left: 0; }
+  .hero-photo-b { right: 0; }
+  .tab-media { aspect-ratio: 16 / 10; }
+  .float-1 { left: 0; }
+  .float-2 { right: 0; }
+}
+@media (max-width: 760px) {
+  .hero-photo-a { width: 44%; top: 1%; left: 0; }
+  .hero-photo-b { width: 40%; bottom: 13%; right: 0; }
+  .field, .hero-email { font-size: 16px; } /* stops iOS focus zoom */
+}
+@media (max-width: 560px) {
+  .bento-photo { height: 168px; }
+  .bento-wide .bento-photo { height: 196px; }
+  .tab-media .tab-visual { left: 0.7rem; right: 0.7rem; bottom: 0.7rem; }
+  .tab-chip { padding: 0.5rem 0.9rem; font-size: 0.88rem; }
+  .wordmark { font-size: 1.05rem; }
+}
+@media (max-width: 400px) {
+  .phone { width: min(320px, 86vw); }
+  .float-card { max-width: 48vw; padding: 0.6rem 0.8rem; }
+  .hero-photo-a { width: 42%; }
+  .hero-photo-b { width: 38%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+  }
+  html { scroll-behavior: auto; }
+  .reveal { opacity: 1 !important; transform: none !important; }
+  .float-card, .pulse-dot, .glow, .gradient-text { animation: none !important; }
+  .bento-card:hover .bento-photo img { transform: none !important; }
+}
